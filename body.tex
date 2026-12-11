@@ -1,7 +1,7 @@
 \section{Introduction}
 \label{intro}
 
-Astrometry refers to the determination of the position of astronomical sources on the sky.
+Astrometry refers to the determination of the position of astronomical sources on the sky \NEW{in the International Celestial Reference System}.
 For an optical wide-field telescope such as the Vera C. Rubin Observatory \citep{2019ApJ...873..111I} and 
 its CCD mosaic camera, LSSTCam \citep{10.71929/rubin/2571927}, obtaining an astrometric solution therefore 
 means determining the transformation that maps pixel coordinates on a given CCD to a position on the sky, 
@@ -16,7 +16,7 @@ with a stretch goal of 5\,mas \citep{LPM-17}.
 To first order, obtaining the astrometric solution consists of fitting the optical distortion that maps pixel coordinates to sky coordinates.
 To do so, the Rubin Observatory uses the same astrometric model as the Dark Energy Survey \citep[DES;][hereafter B17]{2017PASP..129g4503B}, 
 adapted to the needs of the Rubin Observatory within the LSST Science Pipelines \citep{PSTN-019}, as described in 
-\citet[hereafter S24]{DMTN-266}, with The Monster \citep{DMTN-277} as the reference catalog.
+\citet[hereafter S24]{DMTN-266}, with \NEW{Gaia DR3 \citep{2023A&A...674A...1G} as the astrometric reference catalog, through The Monster \citep{DMTN-277}, which takes its source selection and astrometric parameters from Gaia DR3}.
 Once the optical distortion is fit, at least three effects still affect this mapping: differential chromatic refraction 
 (DCR; see, e.g., \citealt{2012PASP..124.1113A}), static shifts caused by CCD defects such as tree rings 
 (see, e.g., \citealt{2014JInst...9C4001P, 2014PASP..126..750P, 2017JInst..12C5015P}), and atmospheric turbulence (see, e.g., \citetalias{2017PASP..129g4503B}).
@@ -97,7 +97,7 @@ It contains 29\,756 science-grade exposures covering about 15\,000\,deg$^2$, pro
 The astrometric calibration of DP2 follows \citetalias{DMTN-266} and \cite{DMTN-324}.
 After single-visit processing, the isolated point sources (unresolved, unblended, with a signal-to-noise ratio between 8 and 1000) shared by all 
 the visits of a given band that overlap a given HEALPix level-3 region of the sky are associated, and a joint astrometric model is fit to them 
-with the \texttt{gbdes} package \citep{2022ascl.soft10011B}, using The Monster \citep{DMTN-277} as the reference catalog.
+with the \texttt{gbdes} package \citep{2022ascl.soft10011B}, using \NEW{Gaia DR3 \citep{2023A&A...674A...1G}, through The Monster \citep{DMTN-277},} as the reference catalog.
 The model is the composition of a static map per detector, from pixel coordinates to an intermediate frame, of a map per visit, from the 
 intermediate frame to the plane tangent to the telescope boresight, and of the deterministic mapping from the tangent plane to the sky; 
 the proper motion and parallax of the objects are fit as part of the solution.
@@ -240,7 +240,7 @@ the amount that the correlation function and the noise allow.
 Three things stand between these equations and their use on real data:
 a mathematical requirement on the kernel, the cost of solving Eq.~\ref{eq:alpha}, and the choice of the kernel itself.
 
-The requirement is that $\boldsymbol{\xi}$ must be positive semi-definite, i.e., have no negative eigenvalue,
+The \NEW{mathematical} requirement is that $\boldsymbol{\xi}$ must be positive semi-definite, i.e., have no negative eigenvalue,
 so that $\mathbf{C}$ is invertible and Eq.~\ref{eq:alpha} has a solution for any set of positions.
 For a stationary kernel, this is guaranteed if and only if the Fourier transform of $\xi$ is non-negative 
 everywhere \citep[Bochner's theorem;][]{bochner1933}.
@@ -302,9 +302,9 @@ scales as $O(N \log N)$, estimate the covariance of this map by bootstrap resamp
 least-squares minimization,
 \begin{equation}
 \label{eq:chi2}
-\chi^2 = \sum_{p,q} \left(\xi_p - \hat{\xi}_p(\boldsymbol{\theta}) - k\right) \left[\boldsymbol{\Sigma}_{\rm boot}^{-1}\right]_{pq} \left(\xi_q - \hat{\xi}_q(\boldsymbol{\theta}) - k\right),
+\chi^2 = \sum_{p,q} \left(\xi_p - \hat{\xi}_p(\boldsymbol{\theta}) - k\right) \left[\boldsymbol{\Sigma}_{\rm boot}^{-1}\right]_{pq} \left(\xi_q - \hat{\xi}_q(\boldsymbol{\theta}) - k\right)\NEW{.}
 \end{equation}
-where $\xi_p$ is the measured map at pixel $p$, $\hat{\xi}_p(\boldsymbol{\theta})$ the analytic kernel evaluated on the same grid for the 
+\NEW{Here} $\xi_p$ is the measured map at pixel $p$, $\hat{\xi}_p(\boldsymbol{\theta})$ the analytic kernel evaluated on the same grid for the 
 hyperparameters $\boldsymbol{\theta}$, $\boldsymbol{\Sigma}_{\rm boot}$ the covariance matrix of the measured map estimated by bootstrap resampling of the sources, and $k$ a constant.
 The constant is needed because the measured correlation function has negative lobes at large separations, which a positive kernel cannot reproduce; 
 $k$ is not part of the kernel used for the interpolation.
@@ -362,36 +362,49 @@ prediction and discusses how the cost scales with the number of sources, and Sec
 \subsubsection{The empirical kernel and its limitation}
 \label{sec:turbogp_kernel}
 
-The kernel of TURBO-GP is based on the same spirit as \citetalias{2025AJ....170..361G}, an empirical kernel, with one addition, and is built in three steps 
-for each component of the residual field.
-First, the two-dimensional two-point correlation function of the training sample is measured with \texttt{TreeCorr} on a square grid of separations, 
-with inverse-variance weights; the configuration used in this paper has $20''$ pixels and extends to $\pm 0.3^\circ$.
-The map is rebinned by $2 \times 2$ so that the zero separation falls at the center of a pixel.
-Second, the map is cleaned of its measurement noise.
-It is multiplied by an apodization window that goes smoothly to zero at a chosen radius, here a Hann window reaching 
-zero at $0.278^\circ$ (\citetalias{2025AJ....170..361G} use a Blackman--Harris window), which prevents the sharp edge of the 
-measured square from ringing in Fourier space.
-Its Fourier transform is taken, and every mode whose power is below 2.5 times the noise level, estimated from the scatter of the 
-high-frequency half of the spectrum, is set to zero; the map is then transformed back.
-The threshold removes the noise of the measurement and leaves a spectrum that is non-negative and made of a small number of Fourier modes, 
-two properties that are central to what follows.
-Third, and this is the addition with respect to \citetalias{2025AJ....170..361G}, the apodization window is made elliptical and matched to 
-the anisotropy of the correlation function, so that an elongated correlation pattern (Fig.~\ref{2025051500_visits}) is not truncated along 
-its long axis: the map is first cleaned with an isotropic window, its anisotropy is measured with adaptive weighted 
-second moments \citep{2003MNRAS.343..459H, 2005MNRAS.361.1287M} and expressed with the shear 
-parametrization $(g_1, g_2)$ of \citetalias{2021A&A...650A..81L}, and the raw map is cleaned again with the corresponding elliptical window.
-The cleaned map, linearly interpolated between its pixels, is the kernel.
-The three steps are shown on a real visit in Fig.~\ref{fig:turbogp_kernel} (bottom row): the windowed map, its Fourier power in which 51 modes
-out of 5\,940 pass the threshold, and the cleaned map, which keeps the elongated correlation pattern of the measurement and none of its noise.
-There are no hyperparameters and nothing to fit.
-Unlike \citetalias{2025AJ....170..361G}, we do not subtract a third-order polynomial before the GP, since the per-visit part of the 
-astrometric model of Sect.~\ref{dataAndAstrometry} already absorbs the large-scale distortions, we do not include the cross-correlation between 
-the two components, and, as explained below, we do not divide the field of view into patches.
+\NEW{The kernel of TURBO-GP follows the approach of \citetalias{2025AJ....170..361G}: it is an empirical kernel, measured on the data of each visit.
+It is built separately for each component of the residual field, in three steps.}
+
+\NEW{First, the two-dimensional two-point correlation function of the training sample is measured with \texttt{TreeCorr} on a square grid of separations, 
+with inverse-variance weights.
+The configuration used in this paper has \NEW{pixels that each cover $20''$ of separation in $\Delta u$ and in $\Delta v$,} and extends to $\pm 0.3^\circ$.
+The map is rebinned by $2 \times 2$ so that the zero separation falls at the center of a pixel.}
+
+\NEW{Second, the map is cleaned of its measurement noise.
+It is first multiplied by an apodization window, a function equal to one at zero separation that decreases smoothly to zero at a chosen radius.
+We use a Hann window that reaches zero at $0.278^\circ$, where \citetalias{2025AJ....170..361G} use a Blackman--Harris window.
+Without this window, the sharp edge of the measured square would ring in Fourier space.
+The Fourier transform of the windowed map is then taken.
+Every mode whose power is below 2.5 times the noise level is set to zero, the noise level being estimated from the scatter of the 
+high-frequency half of the spectrum.
+The map is then transformed back.
+This threshold removes the noise of the measurement.
+It also leaves a spectrum that is non-negative and made of a small number of Fourier modes; both properties are central to what follows.}
+
+\NEW{Third, the shape of the window is adapted to the shape of the correlation function.
+The correlation function is anisotropic: it is elongated in one direction and decays faster in the perpendicular one (Fig.~\ref{2025051500_visits}).
+We therefore use an elliptical window.
+It keeps the radius of $0.278^\circ$ along the long axis of the correlation function and is shorter, by the axis ratio of the pattern, along the short axis.}
+
+\NEW{The ellipse is measured on the data in two passes.
+In the first pass, the map is cleaned exactly as in the second step, with the circular window.
+The cleaned map is free of noise and shows the elongated pattern around the zero separation.
+We treat this map as an image and measure the shape of the pattern with adaptive weighted 
+second moments \citep{2003MNRAS.343..459H, 2005MNRAS.361.1287M}.
+We express them as a shear $(g_1, g_2)$, the parametrization of the anisotropy in \citetalias{2021A&A...650A..81L} (Eq.~\ref{eq:shear}).
+In the second pass, the raw measured map is cleaned again as in the second step, 
+with the elliptical window of shear $(g_1, g_2)$ in place of the circular one.}
+
+\NEW{The kernel is then the cleaned map with the elliptical window and is linearly interpolated between its pixels.
+The three steps are shown on a real visit in Fig.~\ref{fig:turbogp_kernel} (bottom row).
+The figure shows the windowed map, its Fourier power, in which modes pass the threshold, and the cleaned map.
+The cleaned map keeps the elongated correlation pattern of the measurement and none of its noise.}
+
 
 \begin{figure*}
         \centering
         \includegraphics[width=\textwidth]{turbogp_kernel}
-        \caption{\small The kernel of the two models on a real LSSTCam visit (2025052000348), 
+        \caption{\small The kernel of the two models on a real LSSTCam visit (2025052000348)\NEW{.} 
         Top row, \citetalias{2021A&A...650A..81L}: (a) the two-point correlation function measured with \texttt{TreeCorr} on a $21 \times 21$ grid of
         separations out to $\pm 0.3^\circ$; (b) the anisotropic von K\'arm\'an kernel fitted to it (Eq.~\ref{eq:chi2}); (c) the difference between the two,
         a coherent pattern with an rms of ${\sim}27\,\mathrm{mas}^2$: the part of the correlations that the parametric kernel does
@@ -401,61 +414,102 @@ the two components, and, as explained below, we do not divide the field of view 
         \label{fig:turbogp_kernel}
 \end{figure*}
 
-The difficulty with this kernel is the one anticipated in Sect.~\ref{sec:gpbasics}.
-The cleaned map has a non-negative spectrum, so it is a valid kernel as a periodic function, with a period equal to the size of the measured 
-square ($0.6^\circ$ here); but the field of view is much larger than this period, and the kernel actually used sets the correlation to zero beyond the measured square.
-This truncation is what breaks the positive semi-definiteness: in Fourier space it convolves the spectrum with an oscillating function and 
-creates negative lobes, so that the matrix $\boldsymbol{\xi}$ between arbitrary source positions acquires negative eigenvalues whose magnitude 
+\NEW{The difficulty with this kernel is the one anticipated in Sect.~\ref{sec:gpbasics}.
+The cleaned map has a non-negative spectrum.
+It is therefore a valid kernel as a periodic function, whose period is the size of the measured square ($0.6^\circ$ here).
+However, the field of view is much larger than this period, and the kernel actually used sets the correlation to zero beyond the measured square.
+This truncation is what breaks the positive semi-definiteness.
+In Fourier space, it convolves the spectrum with an oscillating function, which creates negative lobes.
+The matrix $\boldsymbol{\xi}$ between arbitrary source positions then acquires negative eigenvalues, whose magnitude 
 is a non-negligible fraction of the variance of the field.
-The Cholesky factorization of $\mathbf{C}$ then fails whenever some sources have small measurement uncertainties, which is exactly the 
-case of the bright sources that constrain the field the most.
-\citetalias{2025AJ....170..361G} repair $\boldsymbol{\xi}$ with a singular value decomposition whose small and negative singular values are 
-clipped to a positive floor, at an $O(N^3)$ cost for each visit and each component.
+The Cholesky factorization of $\mathbf{C}$ then fails whenever some sources have small measurement uncertainties.
+These are exactly the bright sources, which constrain the field the most.
+\citetalias{2025AJ....170..361G} repair $\boldsymbol{\xi}$ with a singular value decomposition, in which the small and negative singular values are 
+clipped to a positive floor.
+This repair costs $O(N^3)$ for each visit and each component.}
 
 \subsubsection{The TURBO-GP kernel on a grid}
 \label{sec:turbogp_grid}
 
-TURBO-GP takes a different route, which makes the kernel positive semi-definite by construction and never forms the matrix $\boldsymbol{\xi}$.
-The observation is that the cleaned map is exactly a finite sum of Fourier modes on its own grid: it is band-limited, so its values anywhere are 
-known exactly from its values on a grid.
-We therefore represent the covariance between sources through a fine regular grid on the tangent plane with a spacing $h$ equal to half the pixel size of 
-the correlation function ($10''$ here), covering the whole focal plane of the visit, i.e., the area spanned by its training sources, enlarged on each side by the extent of the kernel.
-Each source is spread on the four grid nodes that surround it with bilinear weights, which defines a sparse $N \times N_g$ matrix $\mathbf{W}$ with
-four non-negative entries per row summing to one, where $N_g$ is the number of grid nodes.
-The kernel is also tabulated on this grid: the cleaned map, defined with the pixel size of the measured correlation function, is resampled with the spacing $h$
-by trigonometric interpolation, which is exact since the map is band-limited; we call the result the kernel image, $\kappa_m = \xi(\mathbf{g}_m)$,
-where $\mathbf{g}_m$ is the separation of node $m$ from the origin.
-The covariance between two grid nodes depends only on their separation, so the covariance matrix of the nodes, applied to any image $\mathbf{f}$
-defined on the nodes, is the convolution of that image by the kernel image; we call this matrix $\mathbf{G}$,
+\NEW{TURBO-GP takes a different route.
+It makes the kernel positive semi-definite by construction, and it never forms the matrix $\boldsymbol{\xi}$.
+The starting point is that the cleaned map is exactly a finite sum of Fourier modes on its own grid.
+In other words, it is band-limited: its value at any separation is known exactly from its values on a grid.}
+
+\NEW{We therefore represent the covariance between sources through a fine regular grid on the tangent plane.
+Its spacing $h$ is half the pixel size of the correlation function ($10''$ here).
+It covers the whole focal plane of the visit, i.e., the area spanned by its training sources (Fig.~\ref{fig:turbogp_grid}a).
+Each source is spread on the four grid nodes that surround it, with bilinear weights.
+This defines a sparse $N \times N_g$ matrix $\mathbf{W}$, where $N_g$ is the number of grid nodes; each row has four non-negative entries that sum to one.
+The kernel is also tabulated on this grid.
+The cleaned map, defined with the pixel size of the measured correlation function, is resampled with the spacing $h$ by trigonometric interpolation, 
+which is exact since the map is band-limited.
+We call the result the kernel image, $\kappa_m = \xi(\mathbf{g}_m)$, where $\mathbf{g}_m$ is the separation of node $m$ from the origin.}
+
+\NEW{The covariance between two grid nodes depends only on their separation.
+The covariance matrix of the nodes, which we call $\mathbf{G}$, therefore acts on any image $\mathbf{f}$ defined on the nodes as a convolution by the kernel image:}
 \begin{equation}
 \label{eq:G}
 (\mathbf{G}\, \mathbf{f})_m = \sum_{n} \xi(\mathbf{g}_m - \mathbf{g}_n)\, f_n = (\boldsymbol{\kappa} \ast \mathbf{f})_m .
 \end{equation}
-The image to which it is applied below is $\mathbf{W}^T \mathbf{v}$, the values of a vector $\mathbf{v}$ defined on the sources deposited on
-the nodes that surround them, and zero elsewhere.
-This convolution is computed with fast Fourier transforms on a grid zero-padded to more than the size of the field plus the extent
-of the kernel, so that the periodic wrap of the discrete Fourier transform never connects two sources.
-The covariance between sources is then
+\NEW{In what follows, the image $\mathbf{f}$ is always $\mathbf{W}^T \mathbf{v}$, where $\mathbf{v}$ holds one number per source.
+This image contains the values of $\mathbf{v}$ deposited on the nodes that surround each source, and zero elsewhere.
+The covariance between sources is then obtained by reading the convolved image back at the source positions, with the same bilinear weights:}
 \begin{equation}
 \label{eq:wgw}
-\boldsymbol{\xi} = \mathbf{W}\, \mathbf{G}\, \mathbf{W}^T, \qquad \mathbf{G} = \frac{1}{N_g}\, \mathbf{F}^{\dagger}\, \mathrm{diag}(\hat{P}_k)\, \mathbf{F},
+\boldsymbol{\xi} = \mathbf{W}\, \mathbf{G}\, \mathbf{W}^T, \qquad \mathbf{G} = \frac{1}{N_g}\, \mathbf{F}^{\dagger}\, \mathrm{diag}(\hat{P}_k)\, \mathbf{F}.
 \end{equation}
-where $\mathbf{F}$ is the two-dimensional discrete Fourier transform on the padded grid and $\hat{P}_k$ the Fourier coefficients of the kernel image, which are 
-real because the image is symmetric.
-Zero-padding the kernel image is a truncation again, and a few of the $\hat{P}_k$ are slightly negative; we clip them to zero, once, at the cost of one Fourier transform.
-A covariance matrix is valid when no linear combination of the field values has a negative variance: for any set of weights $v_i$ attached to the sources,
-the variance of $\sum_i v_i\, y(\mathbf{X}_i)$ is $\mathbf{v}^T \boldsymbol{\xi}\, \mathbf{v}$, and with Eq.~\ref{eq:wgw} this quantity is a sum of non-negative terms,
+\NEW{The second expression is the convolution of Eq.~\ref{eq:G} computed with fast Fourier transforms: transform the image, multiply each Fourier mode $k$ by a number $\hat{P}_k$, and transform back.
+Here $\mathbf{F}$ is the two-dimensional discrete Fourier transform, and $\hat{P}_k$ are the Fourier coefficients of the kernel image.
+The $\hat{P}_k$ are the power of the kernel in each Fourier mode, i.e., the share of the variance of the field carried by that mode.
+They are real numbers, without an imaginary part, because the kernel image is symmetric: the correlation at separation $\mathbf{g}$ equals the one at $-\mathbf{g}$.}
+
+\NEW{Two details of this Fourier product matter.
+The first is zero-padding.
+A discrete Fourier transform treats the image as periodic: a source near the right edge of the grid would see the sources near its left edge as close neighbors.
+To prevent this, the transforms are computed on a larger grid, padded with empty nodes (Fig.~\ref{fig:turbogp_grid}a).
+The padding is wider than the extent of the kernel, so the wrap-around never connects two sources.
+The second detail is the sign of the $\hat{P}_k$.
+On the padded grid, the kernel image is surrounded by zeros, which is a truncation again, as in Sect.~\ref{sec:turbogp_kernel}.
+As a result, the spectrum acquires oscillating side lobes, and about half of the $\hat{P}_k$ are negative (Fig.~\ref{fig:turbogp_grid}b).
+Each of them is tiny, but together they amount to ${\sim}13\%$ of the variance of the kernel on this visit.
+We clip them to zero.
+This is done once per visit and component, and costs one Fourier transform.}
+
+\NEW{This clipping is all that is needed to make the kernel valid.
+A covariance matrix is valid when no linear combination of the field values has a negative variance.
+For any set of weights $v_i$ attached to the sources, the variance of $\sum_i v_i\, y(\mathbf{X}_i)$ is $\mathbf{v}^T \boldsymbol{\xi}\, \mathbf{v}$.
+With Eq.~\ref{eq:wgw}, this quantity is a sum of non-negative terms:}
 \begin{equation}
 \label{eq:psd}
-\mathbf{v}^T \boldsymbol{\xi}\, \mathbf{v} = \frac{1}{N_g} \sum_k \hat{P}_k \left| (\mathbf{F}\, \mathbf{W}^T \mathbf{v})_k \right|^2 \ge 0 ,
+\mathbf{v}^T \boldsymbol{\xi}\, \mathbf{v} = \frac{1}{N_g} \sum_k \hat{P}_k \left| (\mathbf{F}\, \mathbf{W}^T \mathbf{v})_k \right|^2 \ge 0 .
 \end{equation}
-which means that $\boldsymbol{\xi}$ is positive semi-definite, for any configuration of sources and not only for the training sample of a given visit.
-The matrix $\mathbf{C} = \boldsymbol{\xi} + \mathbf{D}$ is therefore positive definite as soon as every source has a non-zero uncertainty, and the repair of the 
-covariance matrix that \citetalias{2025AJ....170..361G} perform with a singular value decomposition (Sect.~\ref{sec:l21}) is unnecessary here:
-there is no negative eigenvalue to clip.
-Equation~\ref{eq:psd} is nothing other than Bochner's theorem applied to the padded grid: the effective kernel is the cleaned correlation function smoothed 
-by the bilinear interpolation at the scale $h$, a second-order effect, with the non-negative spectrum $\hat{P}_k$.
-The per-visit $O(N^3)$ decomposition of \citetalias{2025AJ....170..361G} is not accelerated but eliminated.
+\NEW{Each term is the power of one Fourier mode, $\hat{P}_k \ge 0$, times the squared amplitude of the sources' weights in that mode.
+The matrix $\boldsymbol{\xi}$ is therefore positive semi-definite, for any configuration of sources and not only for the training sample of a given visit.
+The matrix $\mathbf{C} = \boldsymbol{\xi} + \mathbf{D}$ is then positive definite as soon as every source has a non-zero uncertainty.
+The repair of the covariance matrix that \citetalias{2025AJ....170..361G} perform with a singular value decomposition (Sect.~\ref{sec:turbogp_kernel}) is unnecessary here: 
+there is no negative eigenvalue to clip.}
+
+\NEW{Equation~\ref{eq:psd} is Bochner's theorem applied to the padded grid: a kernel is valid when its power is non-negative in every Fourier mode.
+The kernel actually used between two sources is the cleaned correlation function smoothed by the bilinear spreading over one grid spacing $h$, a second-order effect.
+The per-visit $O(N^3)$ decomposition of \citetalias{2025AJ....170..361G} is not accelerated but eliminated.}
+\NEW{Figure~\ref{fig:turbogp_grid}c shows the difference on the real visit, for 2\,000 training sources.
+With the tabulated kernel of Sect.~\ref{sec:turbogp_kernel}, truncated beyond the measured square, 337 eigenvalues of $\boldsymbol{\xi}$ are negative, down to $-80\,\mathrm{mas}^2$.
+With the grid kernel of Eq.~\ref{eq:wgw}, none is.}
+
+\begin{figure*}
+        \centering
+        \includegraphics[width=\textwidth]{turbogp_grid}
+        \caption{\small \NEW{The TURBO-GP kernel on a grid, for the $u$ component of the visit of Fig.~\ref{fig:turbogp_kernel}.
+        (a) The 10\,000 training sources (gray dots), the solver grid of $10''$ nodes (solid), and the zero-padded grid on which the Fourier transforms
+        are computed (dashed). The dotted square is the extent of the kernel around the rightmost source: it crosses the edge of the solver grid,
+        and the padding prevents it from wrapping around to the other side.
+        (b) Cut along $k_u$ of the Fourier coefficients $\hat{P}_k$ of the kernel image on the padded grid, as a share of their sum, before clipping
+        (symmetric logarithmic scale). The truncation of the kernel image creates oscillating side lobes; their negative parts (orange) are clipped to zero.
+        (c) The 300 lowest eigenvalues of the covariance matrix $\boldsymbol{\xi}$ between the 2\,000 training sources nearest the center of the field,
+        for the tabulated kernel truncated beyond the measured square (dashed) and for the grid kernel $\mathbf{W}\mathbf{G}\mathbf{W}^T$ (solid).}}
+        \label{fig:turbogp_grid}
+\end{figure*}
 
 \subsubsection{Solving the linear system}
 \label{sec:turbogp_solve}
@@ -503,7 +557,7 @@ deterministic: at that point $\mathbf{C}\, \boldsymbol{\alpha}  \ \text{equals} 
 Figure~\ref{fig:turbogp_cg} shows the loop on a real visit, where each point of the residual curve is one call to Eq.~\ref{eq:matvec}: the residual
 decreases by seven orders of magnitude in 139 iterations with the preconditioner and 182 without. The field predicted from the current weights
 is visually final after ten iterations, with the remaining iterations adjusting details below the measurement noise.
-At convergence, Eq.~\ref{eq:matvec} applied to the final $\boldsymbol{\alpha}$ returns the data $\mathbf{y}$ (Fig.~\ref{fig:turbogp_matvec}e,f), which is
+At convergence, Eq.~\ref{eq:matvec} applied to the final $\boldsymbol{\alpha}$ returns the data $\mathbf{y}$\NEW{, equal to within the $10^{-7}$ tolerance of the solve} (Fig.~\ref{fig:turbogp_matvec}e,f), which is
 what solving Eq.~\ref{eq:alpha} means.
 The number of iterations grows with the ratio of the variance of the field to the measurement noise, and is of the order of a hundred on the DP2
 data, far from the cap of 500 iterations.
@@ -542,7 +596,7 @@ data, far from the cap of 500 iterations.
 \subsubsection{Prediction and scaling with the number of sources}
 \label{sec:turbogp_predict}
 
-The prediction is also reorganized.
+\NEW{Like the solve, the prediction (Eq.~\ref{eq:gpmean}) is computed on the grid, without forming the cross-covariance matrix between the prediction and training positions.}
 Once $\boldsymbol{\alpha}$ is known, Eq.~\ref{eq:gpmean} applied at every position $\mathbf{X}$ of the focal plane defines a field,
 \begin{equation}
 \label{eq:meanfield}

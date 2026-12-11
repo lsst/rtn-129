@@ -57,23 +57,47 @@ CG_SNAPSHOTS = [1, 3, 10, 30]  # plus the final iterate
 DS = 8  # block averaging of the full-grid images for display
 ZOOM_DEG = 0.2  # side of the zoom on the grid in the matvec figure
 
-BLUE = "#1f5fbf"
-ORANGE = "#d97a00"
+# blue / orange pair (pal2 of the astro-jolie-plot skill), colour-blind safe
+BLUE = "#219ebc"
+ORANGE = "#e08a00"
 CMAP = "seismic"  # diverging, white at zero
 
-plt.rcParams.update(
-    {
-        "font.size": 7.5,
-        "axes.titlesize": 8,
-        "axes.labelsize": 7.5,
-        "xtick.labelsize": 6.5,
-        "ytick.labelsize": 6.5,
-        "legend.fontsize": 6.5,
-        "figure.dpi": 150,
-        "savefig.dpi": 300,
-        "axes.linewidth": 0.6,
-    }
-)
+# "paper" style of the astro-jolie-plot skill: serif, CM math, grey 4-sided
+# frame with inward major and minor ticks, no legend frame
+PAPER_STYLE = {
+    "font.family": "serif",
+    "font.serif": ["STIX Two Text", "Times New Roman", "DejaVu Serif"],
+    "mathtext.fontset": "cm",
+    "pdf.fonttype": 42,
+    "axes.linewidth": 0.85,
+    "axes.edgecolor": "0.55",
+    "axes.labelcolor": "0.15",
+    "axes.titlesize": 8,
+    "text.color": "0.15",
+    "xtick.color": "0.55",
+    "ytick.color": "0.55",
+    "xtick.labelcolor": "0.18",
+    "ytick.labelcolor": "0.18",
+    "xtick.direction": "in",
+    "ytick.direction": "in",
+    "xtick.top": True,
+    "ytick.right": True,
+    "xtick.minor.visible": True,
+    "ytick.minor.visible": True,
+    "xtick.major.size": 3.5,
+    "ytick.major.size": 3.5,
+    "xtick.minor.size": 1.8,
+    "ytick.minor.size": 1.8,
+    "legend.frameon": False,
+    "font.size": 7.5,
+    "axes.labelsize": 7.5,
+    "xtick.labelsize": 6.5,
+    "ytick.labelsize": 6.5,
+    "legend.fontsize": 6.5,
+    "figure.dpi": 150,
+    "savefig.dpi": 300,
+}
+plt.rcParams.update(PAPER_STYLE)
 
 
 def load_visit(path):
@@ -370,8 +394,8 @@ def fig_matvec(eng, X, y, sig, comp, out):
         linewidths=0.4,
         rasterized=True,
     )
-    axes[0, 0].set_xlabel("u (deg)")
-    axes[0, 0].set_ylabel("v (deg)")
+    axes[0, 0].set_xlabel(r"$u$ (deg)")
+    axes[0, 0].set_ylabel(r"$v$ (deg)")
     print(
         f"  zoom: {nz} x {nz} nodes, {inside.sum()} training stars, {np.count_nonzero(zoom)} non-zero nodes"
     )
@@ -403,16 +427,16 @@ def fig_matvec(eng, X, y, sig, comp, out):
     ]
     zf = np.percentile(np.abs(Ky), 99.5) / 1e3
     heat(
-        axes[1, 0],
+        axes[0, 2],
         disp,
         extf,
         zf,
         f"(c) step 2: $\\kappa * \\mathbf{{W}}^T\\mathbf{{y}}$, whole grid ({DS}$\\times${DS} mean)",
         cbar_label=r"$\kappa * \mathbf{W}^T\mathbf{y}$ ($10^3$ mas$^3$)",
     )
-    axes[1, 0].set_xlabel("u (deg)")
-    axes[1, 0].set_ylabel("v (deg)")
-    axes[1, 0].add_patch(
+    axes[0, 2].set_xlabel(r"$u$ (deg)")
+    axes[0, 2].set_ylabel(r"$v$ (deg)")
+    axes[0, 2].add_patch(
         plt.Rectangle(
             (ext[0], ext[2]),
             ext[1] - ext[0],
@@ -423,7 +447,7 @@ def fig_matvec(eng, X, y, sig, comp, out):
         )
     )
     # (d) read back at the stars and add the noise term
-    sc = axes[1, 1].scatter(
+    sc = axes[1, 0].scatter(
         X[:, 0],
         X[:, 1],
         c=Cy / 1e3,
@@ -434,13 +458,13 @@ def fig_matvec(eng, X, y, sig, comp, out):
         linewidths=0,
         rasterized=True,
     )
-    axes[1, 1].set_title(r"(d) steps 3-4: read back + noise = $\mathbf{C}\mathbf{y}$")
-    axes[1, 1].set_xlabel("u (deg)")
-    axes[1, 1].set_ylabel("v (deg)")
-    axes[1, 1].set_aspect("equal")
-    axes[1, 1].set_xlim(extf[0], extf[1])
-    axes[1, 1].set_ylim(extf[2], extf[3])
-    cb = plt.colorbar(sc, ax=axes[1, 1], fraction=0.046, pad=0.03)
+    axes[1, 0].set_title(r"(d) steps 3-4: read back + noise = $\mathbf{C}\mathbf{y}$")
+    axes[1, 0].set_xlabel(r"$u$ (deg)")
+    axes[1, 0].set_ylabel(r"$v$ (deg)")
+    axes[1, 0].set_aspect("equal")
+    axes[1, 0].set_xlim(extf[0], extf[1])
+    axes[1, 0].set_ylim(extf[2], extf[3])
+    cb = plt.colorbar(sc, ax=axes[1, 0], fraction=0.046, pad=0.03)
     cb.set_label(r"$\mathbf{C}\mathbf{y}$ ($10^3$ mas$^3$)")
     cb.ax.tick_params(labelsize=6)
     # (e) the same four steps applied to alpha give the data back; (f) the data
@@ -455,7 +479,7 @@ def fig_matvec(eng, X, y, sig, comp, out):
     )
     for ax, vals, title, lab in (
         (
-            axes[0, 2],
+            axes[1, 1],
             Ca,
             r"(e) the same steps on $\boldsymbol{\alpha}$: $\mathbf{C}\boldsymbol{\alpha}$",
             r"$\mathbf{C}\boldsymbol{\alpha}$ (mas)",
@@ -463,7 +487,7 @@ def fig_matvec(eng, X, y, sig, comp, out):
         (
             axes[1, 2],
             y,
-            r"(f) the data $\mathbf{y}$: identical to (e)",
+            r"(f) the data $\mathbf{y}$: equal to (e) within $10^{-7}$",
             r"$\mathbf{y}$ (mas)",
         ),
     ):
@@ -479,8 +503,8 @@ def fig_matvec(eng, X, y, sig, comp, out):
             rasterized=True,
         )
         ax.set_title(title)
-        ax.set_xlabel("u (deg)")
-        ax.set_ylabel("v (deg)")
+        ax.set_xlabel(r"$u$ (deg)")
+        ax.set_ylabel(r"$v$ (deg)")
         ax.set_aspect("equal")
         ax.set_xlim(extf[0], extf[1])
         ax.set_ylim(extf[2], extf[3])
@@ -553,8 +577,8 @@ def fig_cg(eng, y, sig, comp, out):
             zmax,
             f"({label}) $k$ = {k}{what}",
         )
-        ax.set_xlabel("u (deg)")
-        ax.set_ylabel("v (deg)")
+        ax.set_xlabel(r"$u$ (deg)")
+        ax.set_ylabel(r"$v$ (deg)")
         rms, vmax = np.sqrt(np.mean(field**2)), np.abs(field).max()
         print(
             f"  snapshot k = {k}: field rms {rms:.1f} mas, max |field| {vmax:.1f} mas"
@@ -568,6 +592,171 @@ def fig_cg(eng, y, sig, comp, out):
     fig.savefig(path)
     plt.close(fig)
     print("  wrote", path)
+
+
+N_EIG = 2000  # training sources nearest the field centre for the eigenvalue check
+N_EIG_SHOW = 300  # lowest eigenvalues drawn
+K_CUT_MAX = 30.0  # cycles/deg shown in the spectrum cut
+
+TEAL, GOLD = BLUE, ORANGE
+
+
+def grid_kernel_matrix(eng, X):
+    """Dense xi = W G W^T of the TURBO-GP grid kernel between the points X,
+    from the clipped kernel image on the padded grid (exact node lags)."""
+    w = eng._spread_matrix(X).tocsr()
+    n = len(X)
+    cols = w.indices.reshape(n, 4)
+    vals = w.data.reshape(n, 4)
+    ix, iy = cols % eng._nx, cols // eng._nx
+    img = np.fft.irfft2(eng._spectrum, s=(eng._ly, eng._lx))
+    K = np.zeros((n, n))
+    for a in range(4):
+        for b in range(4):
+            dx = (ix[:, a][:, None] - ix[:, b][None, :]) % eng._lx
+            dy = (iy[:, a][:, None] - iy[:, b][None, :]) % eng._ly
+            K += vals[:, a][:, None] * vals[:, b][None, :] * img[dy, dx]
+    return K
+
+
+def fig_grid(opt, eng, X, comp, out):
+    """Sect. 3.3.2: (a) the solver grid and the zero-padded FFT grid on the visit,
+    (b) the share of the variance carried by each Fourier mode of the padded kernel
+    image before clipping, (c) lowest eigenvalues of the covariance matrix between
+    sources, for the truncated tabulated kernel and for the grid kernel."""
+    h, x0, y0 = eng.h, eng._x0, eng._y0
+    ks = eng._kernel_image.shape[0]
+    # (b) spectrum of the padded kernel image before clipping (same as treegp)
+    buf = np.zeros((eng._ly, eng._lx))
+    buf[:ks, :ks] = eng._kernel_image
+    buf = np.roll(buf, (-(ks // 2), -(ks // 2)), axis=(0, 1))
+    full = np.fft.fft2(buf).real  # real: the kernel image is point-symmetric
+    share = np.sort(full.ravel())[::-1] / full.sum()
+    neg = share < 0
+    print(
+        f"grid figure ({comp}): grid {eng._nx} x {eng._ny} nodes of {h * 3600:.0f}'', padded FFT "
+        f"{eng._lx} x {eng._ly}; {neg.sum()} of {share.size} modes negative before clipping, "
+        f"most negative share {share.min():.2e}, summed negative share {share[neg].sum():.2e}"
+    )
+    # (c) eigenvalues on the N_EIG training sources nearest the field centre
+    dc = np.hypot(*(X - X.mean(axis=0)).T)
+    Xs = X[np.argsort(dc)[:N_EIG]]
+    npix = opt.npix
+    lag = (np.arange(npix) - npix // 2) * opt.pixel_size
+    kern = treegp.EmpiricalCorrelationKernel(
+        lag, lag, opt._xi_clean, clip_eigenvalues=False
+    )
+    ev_tab = np.linalg.eigvalsh(kern(Xs))
+    ev_grid = np.linalg.eigvalsh(grid_kernel_matrix(eng, Xs))
+    print(
+        f"  eigenvalues on {N_EIG} sources (radius {np.sort(dc)[N_EIG - 1]:.2f} deg): tabulated kernel "
+        f"{np.sum(ev_tab < 0)} negative, min {ev_tab[0]:.1f} mas^2, max {ev_tab[-1]:.0f}; grid kernel "
+        f"min {ev_grid[0]:.2e} mas^2"
+    )
+
+    fig, axes = plt.subplots(
+        1, 3, figsize=(7.2, 2.45), gridspec_kw=dict(width_ratios=[1.0, 1.0, 1.0])
+    )
+    # (a) geometry
+    ax = axes[0]
+    ax.scatter(X[:, 0], X[:, 1], s=0.3, color="0.45", lw=0, rasterized=True)
+    gx = [x0, x0 + (eng._nx - 1) * h]
+    gy = [y0, y0 + (eng._ny - 1) * h]
+    ax.plot(
+        [gx[0], gx[1], gx[1], gx[0], gx[0]],
+        [gy[0], gy[0], gy[1], gy[1], gy[0]],
+        color=TEAL,
+        lw=1.4,
+    )
+    px = [x0, x0 + (eng._lx - 1) * h]
+    py = [y0, y0 + (eng._ly - 1) * h]
+    ax.plot(
+        [px[0], px[1], px[1], px[0], px[0]],
+        [py[0], py[0], py[1], py[1], py[0]],
+        color=GOLD,
+        lw=1.4,
+        ls="--",
+    )
+    # kernel extent around the source with the largest u
+    c = X[np.argmax(X[:, 0])]  # crosses the solver-grid edge: why the padding
+    m = eng.max_sep
+    ax.plot(
+        [c[0] - m, c[0] + m, c[0] + m, c[0] - m, c[0] - m],
+        [c[1] - m, c[1] - m, c[1] + m, c[1] + m, c[1] - m],
+        color="0.15",
+        lw=1.0,
+        ls=":",
+    )
+    ax.plot(*c, "o", ms=2.5, color="0.15")
+    ax.set_aspect("equal")
+    ax.set_xlabel(r"$u$ (deg)")
+    ax.set_ylabel(r"$v$ (deg)")
+    ax.text(gx[0] + 0.08, gy[1] - 0.08, "solver grid", color=TEAL, va="top", fontsize=7)
+    ax.text(
+        px[0] + 0.08,
+        py[1] - 0.08,
+        "zero-padded FFT grid",
+        color=GOLD,
+        va="top",
+        fontsize=7,
+    )
+    ax.text(
+        c[0],
+        c[1] - m - 0.06,
+        "kernel\nextent",
+        color="0.15",
+        ha="center",
+        va="top",
+        fontsize=7,
+    )
+    ax.set_xlim(px[0] - 0.1, px[1] + 0.1)
+    ax.set_ylim(py[0] - 0.1, py[1] + 0.1)
+    ax.text(0.97, 0.93, "(a)", transform=ax.transAxes, ha="right")
+    # (b) cut of the spectrum along k_u (k_v = 0), before clipping
+    ax = axes[1]
+    ku = np.fft.fftfreq(eng._lx, d=h)  # cycles per degree
+    cut = full[0, :] / full.sum()
+    sel = (ku >= 0) & (ku <= K_CUT_MAX)
+    k, p = ku[sel], cut[sel]
+    pos = np.where(p >= 0, p, np.nan)
+    negp = np.where(p < 0, p, np.nan)
+    ax.plot(k, pos, color=TEAL, lw=1.4, label=r"$\hat{P}_k \geq 0$, kept")
+    ax.plot(k, negp, color=GOLD, lw=1.6, label=r"$\hat{P}_k < 0$, clipped to 0")
+    ax.axhline(0, color="0.3", lw=0.6, ls=":")
+    ax.set_yscale("symlog", linthresh=1e-7)
+    ax.set_xlim(0, K_CUT_MAX)
+    ax.set_xlabel(r"$k_u$ (cycles/deg), $k_v = 0$")
+    ax.set_ylabel(r"share of the variance, $\hat{P}_k / \sum_k \hat{P}_k$")
+    ax.legend(loc="lower left", handlelength=1.8)
+    ax.text(0.97, 0.93, "(b)", transform=ax.transAxes, ha="right")
+    # (c) lowest eigenvalues of the covariance between sources
+    ax = axes[2]
+    r = np.arange(1, N_EIG_SHOW + 1)
+    ax.plot(
+        r,
+        ev_tab[:N_EIG_SHOW],
+        color=GOLD,
+        lw=1.6,
+        ls="--",
+        label="tabulated kernel, truncated",
+    )
+    ax.plot(
+        r,
+        ev_grid[:N_EIG_SHOW],
+        color=TEAL,
+        lw=1.6,
+        label=r"grid kernel, $\mathbf{W}\mathbf{G}\mathbf{W}^T$",
+    )
+    ax.axhline(0, color="0.3", lw=0.6, ls=":")
+    ax.set_xlabel("rank of the eigenvalue")
+    ax.set_ylabel(r"eigenvalue of $\boldsymbol{\xi}$ (mas$^2$)")
+    ax.legend(loc="lower right", handlelength=1.8)
+    ax.text(0.03, 0.93, "(c)", transform=ax.transAxes)
+    fig.tight_layout(w_pad=1.2)
+    path = os.path.join(out, "turbogp_grid.pdf")
+    fig.savefig(path)
+    plt.close(fig)
+    print(f"  wrote {path}")
 
 
 def main():
@@ -644,6 +833,7 @@ def main():
     fig_kernel(opt, l21, comp, args.out)
     fig_matvec(eng, X[train], y, sig, comp, args.out)
     fig_cg(eng, y, sig, comp, args.out)
+    fig_grid(opt, eng, X[train], comp, args.out)
 
 
 if __name__ == "__main__":
