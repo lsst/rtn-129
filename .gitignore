@@ -10,3 +10,6 @@
 RTN-129.pdf
 authors.tex
 figures/*.mp4
+
+# raw per-visit data of the night animation (447 MB)
+python/data/figures/night/visits/

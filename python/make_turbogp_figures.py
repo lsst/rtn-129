@@ -38,12 +38,14 @@ from matplotlib import pyplot as plt
 from scipy.sparse.linalg import LinearOperator, cg
 from treegp.empirical_2pcf import _apod, _corr2power, _power2corr, _threshold
 
+import rtn129_style as st
+
 matplotlib.use("Agg")
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 NPZ = os.path.join(HERE, "data", "rubin_visit_2025052000348.npz")
 CACHE_L21 = os.path.join(HERE, "data", "cache_l21.pkl")
-FIG_DIR = os.path.join(HERE, "..", "figures")
+FIG_DIR = st.FIG_DIR
 DATA_KEYS = ("u", "v", "du", "dv", "du_err", "dv_err")
 
 N_TRAIN = 10000
@@ -57,47 +59,18 @@ CG_SNAPSHOTS = [1, 3, 10, 30]  # plus the final iterate
 DS = 8  # block averaging of the full-grid images for display
 ZOOM_DEG = 0.2  # side of the zoom on the grid in the matvec figure
 
-# blue / orange pair (pal2 of the astro-jolie-plot skill), colour-blind safe
-BLUE = "#219ebc"
-ORANGE = "#e08a00"
-CMAP = "seismic"  # diverging, white at zero
-
-# "paper" style of the astro-jolie-plot skill: serif, CM math, grey 4-sided
-# frame with inward major and minor ticks, no legend frame
-PAPER_STYLE = {
-    "font.family": "serif",
-    "font.serif": ["STIX Two Text", "Times New Roman", "DejaVu Serif"],
-    "mathtext.fontset": "cm",
-    "pdf.fonttype": 42,
-    "axes.linewidth": 0.85,
-    "axes.edgecolor": "0.55",
-    "axes.labelcolor": "0.15",
-    "axes.titlesize": 8,
-    "text.color": "0.15",
-    "xtick.color": "0.55",
-    "ytick.color": "0.55",
-    "xtick.labelcolor": "0.18",
-    "ytick.labelcolor": "0.18",
-    "xtick.direction": "in",
-    "ytick.direction": "in",
-    "xtick.top": True,
-    "ytick.right": True,
-    "xtick.minor.visible": True,
-    "ytick.minor.visible": True,
-    "xtick.major.size": 3.5,
-    "ytick.major.size": 3.5,
-    "xtick.minor.size": 1.8,
-    "ytick.minor.size": 1.8,
-    "legend.frameon": False,
-    "font.size": 7.5,
-    "axes.labelsize": 7.5,
-    "xtick.labelsize": 6.5,
-    "ytick.labelsize": 6.5,
-    "legend.fontsize": 6.5,
-    "figure.dpi": 150,
-    "savefig.dpi": 300,
-}
-plt.rcParams.update(PAPER_STYLE)
+# shared RTN-129 style (rtn129_style.py next to this script): fonts, frame, ticks
+# and the colour-blind-safe BLUE / ORANGE pair used by every figure of the note
+st.apply()
+# the figures are made at their printed size (text width, 6 in): keep that size
+# exactly instead of letting bbox="tight" crop and rescale them
+plt.rcParams["savefig.bbox"] = None
+# three panels plus colorbars per row: 8-pt panel titles, as the other multi-panel
+# figures of the note, so that the titles do not overrun the panels
+plt.rcParams["axes.titlesize"] = 8
+BLUE, ORANGE = st.BLUE, st.ORANGE
+CMAP = st.CMAP_DIV  # diverging, white at zero
+CMAP_SEQ = st.CMAP_SEQ  # sequential, colour-vision-deficiency safe
 
 
 def load_visit(path):
@@ -204,7 +177,7 @@ def heat(ax, img, extent, zmax, title, cmap=CMAP, cbar_label=None, zmin=None):
     if cbar_label is not None:
         cb = plt.colorbar(im, ax=ax, fraction=0.046, pad=0.03)
         cb.set_label(cbar_label)
-        cb.ax.tick_params(labelsize=6)
+        cb.ax.tick_params(labelsize=7)
     return im
 
 
@@ -237,7 +210,7 @@ def fig_kernel(opt, l21, comp, out):
 
     nrow = 2 if l21 else 1
     fig, axes = plt.subplots(
-        nrow, 3, figsize=(7.2, 2.35 * nrow), constrained_layout=True
+        nrow, 3, figsize=(6.0, 2.0 * nrow), constrained_layout=True
     )
     axes = np.atleast_2d(axes)
     unit = r"$\xi$ (mas$^2$)"
@@ -297,7 +270,7 @@ def fig_kernel(opt, l21, comp, out):
         lp,
         origin="lower",
         extent=ext_k,
-        cmap="Blues",
+        cmap=CMAP_SEQ,
         vmin=0,
         vmax=lp.max(),
         aspect="auto",
@@ -309,15 +282,15 @@ def fig_kernel(opt, l21, comp, out):
         kv,
         kept[rows, :q].astype(float),
         levels=[0.5],
-        colors=ORANGE,
-        linewidths=0.9,
+        colors="k",
+        linewidths=1.0,
     )
     axes[r, 1].set_title(f"(e) Fourier power, {kept.sum()} modes kept (outlined)")
     axes[r, 1].set_xlabel(r"$k_u$ (deg$^{-1}$)")
     axes[r, 1].set_ylabel(r"$k_v$ (deg$^{-1}$)")
     cb = plt.colorbar(im, ax=axes[r, 1], fraction=0.046, pad=0.03)
     cb.set_label(r"$\log_{10}(1 + |\hat P_k|)$ (mas$^2$ deg$^2$)")
-    cb.ax.tick_params(labelsize=6)
+    cb.ax.tick_params(labelsize=7)
     heat(
         axes[r, 2],
         clean,
@@ -355,7 +328,7 @@ def fig_matvec(eng, X, y, sig, comp, out):
         f"|D y| max {np.abs(sig**2 * y).max():.3g} mas^3"
     )
 
-    fig, axes = plt.subplots(2, 3, figsize=(7.2, 4.4), constrained_layout=True)
+    fig, axes = plt.subplots(2, 3, figsize=(6.0, 3.8), constrained_layout=True)
     # (a) zoom on the grid around the field centre: W^T y and the stars
     nz = int(round(ZOOM_DEG / h))
     cx, cy = 0.5 * (X[:, 0].min() + X[:, 0].max()), 0.5 * (
@@ -412,7 +385,7 @@ def fig_matvec(eng, X, y, sig, comp, out):
         kimg,
         extk,
         np.abs(kimg).max(),
-        f"(b) kernel image $\\kappa$ ({ks}$\\times${ks} nodes of {h * 3600:.0f}$''$)",
+        f"(b) kernel image $\\kappa$ ({ks}$\\times${ks})",
         cbar_label=r"$\kappa$ (mas$^2$)",
     )
     axes[0, 1].set_xlabel(r"$\Delta u$ (deg)")
@@ -431,7 +404,7 @@ def fig_matvec(eng, X, y, sig, comp, out):
         disp,
         extf,
         zf,
-        f"(c) step 2: $\\kappa * \\mathbf{{W}}^T\\mathbf{{y}}$, whole grid ({DS}$\\times${DS} mean)",
+        r"(c) step 2: $\kappa * \mathbf{W}^T\mathbf{y}$ (whole grid)",
         cbar_label=r"$\kappa * \mathbf{W}^T\mathbf{y}$ ($10^3$ mas$^3$)",
     )
     axes[0, 2].set_xlabel(r"$u$ (deg)")
@@ -466,7 +439,7 @@ def fig_matvec(eng, X, y, sig, comp, out):
     axes[1, 0].set_ylim(extf[2], extf[3])
     cb = plt.colorbar(sc, ax=axes[1, 0], fraction=0.046, pad=0.03)
     cb.set_label(r"$\mathbf{C}\mathbf{y}$ ($10^3$ mas$^3$)")
-    cb.ax.tick_params(labelsize=6)
+    cb.ax.tick_params(labelsize=7)
     # (e) the same four steps applied to alpha give the data back; (f) the data
     alpha = eng._alpha
     Ca = (
@@ -510,7 +483,7 @@ def fig_matvec(eng, X, y, sig, comp, out):
         ax.set_ylim(extf[2], extf[3])
         cb = plt.colorbar(sc, ax=ax, fraction=0.046, pad=0.03)
         cb.set_label(lab)
-        cb.ax.tick_params(labelsize=6)
+        cb.ax.tick_params(labelsize=7)
     path = os.path.join(out, "turbogp_matvec.pdf")
     fig.savefig(path)
     plt.close(fig)
@@ -531,21 +504,21 @@ def fig_cg(eng, y, sig, comp, out):
         f"treegp's own solve took {eng.n_iterations} iterations"
     )
     h, x0, y0 = eng.h, eng._x0, eng._y0
-    fig, axes = plt.subplots(2, 3, figsize=(7.2, 4.4), constrained_layout=True)
+    fig, axes = plt.subplots(2, 3, figsize=(6.0, 3.8), constrained_layout=True)
     ax = axes[0, 0]
     ax.semilogy(
         np.arange(len(hist_pre)),
         hist_pre,
         color=BLUE,
         lw=1.2,
-        label=f"Jacobi preconditioner ({n_pre} it.)",
+        label=f"Jacobi ({n_pre} it.)",
     )
     ax.semilogy(
         np.arange(len(hist_nopre)),
         hist_nopre,
         color=ORANGE,
         lw=1.2,
-        label=f"no preconditioner ({n_nopre} it.)",
+        label=f"none ({n_nopre} it.)",
     )
     ax.axhline(eng.cg_rtol, color="k", lw=0.5, ls="--")
     for k in CG_SNAPSHOTS:
@@ -553,7 +526,7 @@ def fig_cg(eng, y, sig, comp, out):
     ax.set_xlabel("iteration $k$")
     ax.set_ylabel(r"$\|\mathbf{r}_k\| / \|\mathbf{y}\|$")
     ax.set_title("(a) relative residual of the solve")
-    ax.legend(loc="upper right")
+    ax.legend(loc="upper right", title="preconditioner", title_fontsize=8)
     ax.set_ylim(0.3 * eng.cg_rtol, 2)
     ks = sorted(snaps)
     zmax = 40.0
@@ -587,7 +560,7 @@ def fig_cg(eng, y, sig, comp, out):
         last, ax=axes[:, 2].tolist(), fraction=0.046, pad=0.03, shrink=0.9
     )
     cb.set_label(r"$\hat y$ (mas)")
-    cb.ax.tick_params(labelsize=6)
+    cb.ax.tick_params(labelsize=7)
     path = os.path.join(out, "turbogp_cg.pdf")
     fig.savefig(path)
     plt.close(fig)
@@ -597,8 +570,6 @@ def fig_cg(eng, y, sig, comp, out):
 N_EIG = 2000  # training sources nearest the field centre for the eigenvalue check
 N_EIG_SHOW = 300  # lowest eigenvalues drawn
 K_CUT_MAX = 30.0  # cycles/deg shown in the spectrum cut
-
-TEAL, GOLD = BLUE, ORANGE
 
 
 def grid_kernel_matrix(eng, X):
@@ -655,7 +626,11 @@ def fig_grid(opt, eng, X, comp, out):
     )
 
     fig, axes = plt.subplots(
-        1, 3, figsize=(7.2, 2.45), gridspec_kw=dict(width_ratios=[1.0, 1.0, 1.0])
+        1,
+        3,
+        figsize=(6.0, 2.15),
+        gridspec_kw=dict(width_ratios=[1.0, 1.0, 1.0]),
+        constrained_layout=True,
     )
     # (a) geometry
     ax = axes[0]
@@ -665,7 +640,7 @@ def fig_grid(opt, eng, X, comp, out):
     ax.plot(
         [gx[0], gx[1], gx[1], gx[0], gx[0]],
         [gy[0], gy[0], gy[1], gy[1], gy[0]],
-        color=TEAL,
+        color=BLUE,
         lw=1.4,
     )
     px = [x0, x0 + (eng._lx - 1) * h]
@@ -673,7 +648,7 @@ def fig_grid(opt, eng, X, comp, out):
     ax.plot(
         [px[0], px[1], px[1], px[0], px[0]],
         [py[0], py[0], py[1], py[1], py[0]],
-        color=GOLD,
+        color=ORANGE,
         lw=1.4,
         ls="--",
     )
@@ -691,27 +666,32 @@ def fig_grid(opt, eng, X, comp, out):
     ax.set_aspect("equal")
     ax.set_xlabel(r"$u$ (deg)")
     ax.set_ylabel(r"$v$ (deg)")
-    ax.text(gx[0] + 0.08, gy[1] - 0.08, "solver grid", color=TEAL, va="top", fontsize=7)
+    # labels in the free strips between the two grids (off the sources and lines)
     ax.text(
-        px[0] + 0.08,
-        py[1] - 0.08,
-        "zero-padded FFT grid",
-        color=GOLD,
+        gx[0] + 0.1, gy[1] + 0.08, "solver grid", color=BLUE, va="bottom", fontsize=7
+    )
+    ax.text(
+        px[1] - 0.12,
+        py[1] - 0.12,
+        "padded FFT grid",
+        color=ORANGE,
+        ha="right",
         va="top",
+        rotation=90,
         fontsize=7,
     )
     ax.text(
-        c[0],
+        c[0] + 0.08,
         c[1] - m - 0.06,
         "kernel\nextent",
         color="0.15",
-        ha="center",
+        ha="left",
         va="top",
         fontsize=7,
     )
     ax.set_xlim(px[0] - 0.1, px[1] + 0.1)
     ax.set_ylim(py[0] - 0.1, py[1] + 0.1)
-    ax.text(0.97, 0.93, "(a)", transform=ax.transAxes, ha="right")
+    ax.set_title("(a)", loc="left")
     # (b) cut of the spectrum along k_u (k_v = 0), before clipping
     ax = axes[1]
     ku = np.fft.fftfreq(eng._lx, d=h)  # cycles per degree
@@ -720,39 +700,38 @@ def fig_grid(opt, eng, X, comp, out):
     k, p = ku[sel], cut[sel]
     pos = np.where(p >= 0, p, np.nan)
     negp = np.where(p < 0, p, np.nan)
-    ax.plot(k, pos, color=TEAL, lw=1.4, label=r"$\hat{P}_k \geq 0$, kept")
-    ax.plot(k, negp, color=GOLD, lw=1.6, label=r"$\hat{P}_k < 0$, clipped to 0")
+    ax.plot(k, pos, color=BLUE, lw=1.4, label=r"$\hat{P}_k \geq 0$, kept")
+    ax.plot(k, negp, color=ORANGE, lw=1.6, label=r"$\hat{P}_k < 0$, clipped to 0")
     ax.axhline(0, color="0.3", lw=0.6, ls=":")
     ax.set_yscale("symlog", linthresh=1e-7)
     ax.set_xlim(0, K_CUT_MAX)
     ax.set_xlabel(r"$k_u$ (cycles/deg), $k_v = 0$")
-    ax.set_ylabel(r"share of the variance, $\hat{P}_k / \sum_k \hat{P}_k$")
-    ax.legend(loc="lower left", handlelength=1.8)
-    ax.text(0.97, 0.93, "(b)", transform=ax.transAxes, ha="right")
+    ax.set_ylabel(r"variance share, $\hat{P}_k / \Sigma_k \hat{P}_k$")
+    ax.legend(loc="upper right", handlelength=1.2, borderaxespad=0.2)
+    ax.set_title("(b)", loc="left")
     # (c) lowest eigenvalues of the covariance between sources
     ax = axes[2]
     r = np.arange(1, N_EIG_SHOW + 1)
     ax.plot(
         r,
         ev_tab[:N_EIG_SHOW],
-        color=GOLD,
+        color=ORANGE,
         lw=1.6,
         ls="--",
-        label="tabulated kernel, truncated",
+        label="tabulated kernel,\ntruncated",
     )
     ax.plot(
         r,
         ev_grid[:N_EIG_SHOW],
-        color=TEAL,
+        color=BLUE,
         lw=1.6,
-        label=r"grid kernel, $\mathbf{W}\mathbf{G}\mathbf{W}^T$",
+        label="grid kernel,\n" + r"$\mathbf{W}\mathbf{G}\mathbf{W}^T$",
     )
     ax.axhline(0, color="0.3", lw=0.6, ls=":")
     ax.set_xlabel("rank of the eigenvalue")
     ax.set_ylabel(r"eigenvalue of $\boldsymbol{\xi}$ (mas$^2$)")
     ax.legend(loc="lower right", handlelength=1.8)
-    ax.text(0.03, 0.93, "(c)", transform=ax.transAxes)
-    fig.tight_layout(w_pad=1.2)
+    ax.set_title("(c)", loc="left")
     path = os.path.join(out, "turbogp_grid.pdf")
     fig.savefig(path)
     plt.close(fig)

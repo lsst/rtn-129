@@ -138,34 +138,34 @@ for DP2 and discuss some of its limitations, and then present the new TURBO-GP d
 
 \begin{figure*}
         \centering
-        \includegraphics[scale=0.38]{2025051500165}
-        \includegraphics[scale=0.38]{2025051500169}
-        \includegraphics[scale=0.38]{2025051500170}
+        \includegraphics[width=\textwidth]{2025051500165}\\
+        \includegraphics[width=\textwidth]{2025051500169}\\
+        \includegraphics[width=\textwidth]{2025051500170}
         \caption{\small Astrometric residuals for three DP2 visits taken on the same night (2025051500165, 2025051500169, and 2025051500170). 
         For each visit, the left and center panels show the $x$ and $y$ components of the residuals (in mas) as a function of position in the 
-        focal plane (in mm), and the right panel shows the corresponding $E$-mode (blue) and $B$-mode (red) correlation functions as a function 
-        of angular separation. The residual fields show the elongated stripe patterns expected from atmospheric turbulence, with an orientation that 
+        focal plane (in mm), and the right panel shows the corresponding $E$-mode \NEW{(black filled circles, solid line)} and $B$-mode \NEW{(black open circles, dashed line)} correlation functions as a function 
+        of angular separation. \NEW{The color scale ($\pm 15$\,mas) and the axes of the correlation functions are the same for the three visits.} The residual fields show the elongated stripe patterns expected from atmospheric turbulence, with an orientation that 
         changes from one visit to the next, and their spatial correlations are dominated by the $E$-mode.}
         \label{2025051500_visits}
 \end{figure*}
 
 \begin{figure*}
         \centering
-        \includegraphics[scale=0.6]{EBmode}
-        \caption{\small $E$-mode (blue) and $B$-mode (red) correlation functions of the astrometric residuals, averaged over the 28\,518 DP2 
+        \includegraphics{EBmode}
+        \caption{\small $E$-mode \NEW{(filled markers, solid line)} and $B$-mode \NEW{(open markers, dashed line)} correlation functions of the \NEW{uncorrected} astrometric residuals \NEW{(black circles)}, averaged over the 28\,518 DP2 
         visits used in this analysis, as a function of angular separation. The residual field is dominated by the $E$-mode, with a variance 
-        of ${\sim}340\,\mathrm{mas}^2$ at small separations, while the $B$-mode stays at the level of ${\sim}30\,\mathrm{mas}^2$.}
+        of ${\sim}340\,\mathrm{mas}^2$ at small separations, while the $B$-mode stays at the level of ${\sim}30\,\mathrm{mas}^2$. \NEW{The errors on the mean are smaller than the markers.}}
         \label{EBmode}
 \end{figure*}
 
 
 \begin{figure*}
         \centering
-        \includegraphics[scale=0.6]{forecast_E_mode}
+        \includegraphics{forecast_E_mode}
         \caption{\small Variance of the $E$-mode of the astrometric residuals as a function of exposure time. The dashed line is the forecast 
-        made in \citetalias{2021A&A...650A..81L}, which rescales the HSC measurement (black) assuming that the variance scales as the inverse 
-        of the exposure time. The points show the values measured for DES \citepalias{2021AJ....162..106F}, WFST \citepalias{2026AJ....171..238Y}, 
-        and the Rubin Observatory with DP2 (this work). The DP2 value lies above the forecast, mostly because of the shorter exposure time of the 
+        made in \citetalias{2021A&A...650A..81L}, which rescales the HSC measurement assuming that the variance scales as the inverse 
+        of the exposure time. The \NEW{gray circles} show the values measured for \NEW{HSC,} DES \citepalias{2021AJ....162..106F}, \NEW{and} WFST \citepalias{2026AJ....171..238Y}, 
+        and \NEW{the black circle} the Rubin Observatory with DP2 (this work)\NEW{; all are uncorrected $E$-mode variances}. The DP2 value lies above the forecast, mostly because of the shorter exposure time of the 
         Rubin Observatory.}
         \label{forecast_E_mode}
 \end{figure*}
@@ -185,7 +185,7 @@ Throughout this paper, the two components of the astrometric residual field are 
 processes, following \citetalias{2021A&A...650A..81L}; \citetalias{2025AJ....170..361G} tested a joint model of the two components 
 including their cross-correlation and found no improvement for four times the computing cost.
 
-\subsection{Basic intro to Gaussian Process}
+\subsection{Basic introduction to Gaussian Process}
 \label{sec:gpbasics}
 
 A Gaussian process is a probability distribution over functions \citep{rasmussen2006}.
@@ -410,7 +410,7 @@ The cleaned map keeps the elongated correlation pattern of the measurement and n
         a coherent pattern with an rms of ${\sim}27\,\mathrm{mas}^2$: the part of the correlations that the parametric kernel does
         not describe. Bottom row, TURBO-GP: (d) the same measurement with $20''$ pixels ($108 \times 108$), multiplied by the elliptical Hann window matched
         to its anisotropy; (e) the low-frequency part of its Fourier power (half plane $k_u \ge 0$, logarithmic scale), in which the 51 modes above 2.5 times
-        the noise level are outlined; (f) the map transformed back from these modes alone, which is the kernel: the pattern of (d) without its noise.}
+        the noise level are outlined\NEW{ in black}; (f) the map transformed back from these modes alone, which is the kernel: the pattern of (d) without its noise.}
         \label{fig:turbogp_kernel}
 \end{figure*}
 
@@ -652,7 +652,7 @@ small-scale correlations are better sampled and therefore better modeled.
 We made a quantitative study on a single visit (2026010400620) that has a large number of isolated sources (more than 200\,000): we increased
 the number of training sources from 10\,000 to 100\,000 in steps of 10\,000, and for each training sample we measured the fraction of the $E$-mode
 variance that remains after correction, both on the training sample itself and on the validation sample made of the remaining sources.
-This is presented in the left panel of Figure~\ref{training_validation_split_discussion}, and the right panel shows the distribution of the number of
+This is presented in \NEW{panel (a)} of Figure~\ref{training_validation_split_discussion}, and \NEW{panel (b)} shows the distribution of the number of
 isolated sources available for the fit across all the visits of DP2.
 At 10\,000 training sources, there is a clear sign of overfitting: the remaining variance is ${\sim}5\%$ on the training sample but ${\sim}20\%$ on the validation sample.
 As the number of training sources increases, the gap between the two closes and the validation curve flattens, reaching ${\sim}12\%$ around 50\,000 training sources,
@@ -664,12 +664,12 @@ we ran a version with 50\,000 training sources to exploit the full potential of 
 
 \begin{figure*}
         \centering
-        \includegraphics[scale=0.42]{2026010400620_SNR25}
-        \includegraphics[scale=0.42]{training_validation_split}
-        \caption{\small Left: fraction of the $E$-mode variance of the astrometric residuals of visit 2026010400620 that remains after correction
-        with TURBO-GP, in percent, as a function of the number of training sources, measured on the training sample (dashed) and on the validation
-        sample made of the remaining sources (solid; the top axis gives its size). The vertical lines mark 10\,000 (dashed) and 50\,000 (dash-dotted)
-        training sources. Right: distribution of the number of isolated sources available for the fit per visit over DP2, with the same two
+        \includegraphics[width=0.49\textwidth]{2026010400620_SNR25}\hfill
+        \includegraphics[width=0.49\textwidth]{training_validation_split}
+        \caption{\small \NEW{(a)} fraction of the $E$-mode variance of the astrometric residuals of visit 2026010400620 that remains after correction
+        with TURBO-GP \NEW{(mean of $\xi_E$ over separations below ${\sim}20''$, relative to the uncorrected residuals)}, in percent, as a function of the number of training sources, measured on the training sample (dashed\NEW{ line, downward triangles}) and on the validation
+        sample made of the remaining sources (solid\NEW{ line, pentagons}; the top axis gives its size). The vertical lines mark 10\,000 (dashed) and 50\,000 (dash-dotted)
+        training sources. \NEW{(b)} distribution of the number of isolated sources available for the fit per visit over DP2, with the same two
         vertical lines; visits with fewer sources than the cap use them all.}
         \label{training_validation_split_discussion}
 \end{figure*}
@@ -728,9 +728,9 @@ it also improves how well atmospheric turbulence is described for astrometry.
 
 \begin{figure*}
         \centering
-        \includegraphics[scale=0.6]{time}
+        \includegraphics[width=3.4in]{time}
         \caption{\small Distribution of the wall time per job of the \texttt{gaussianProcessesTurbulenceFit} task on DP2, with one job per 
-        (visit, HEALPix region) pair, for the \citetalias{2021A&A...650A..81L} model used in the DP2 production (red) and for TURBO-GP with 10\,000
+        (visit, HEALPix region) pair, for the \citetalias{2021A&A...650A..81L} model used in the DP2 production \NEW{(orange)} and for TURBO-GP with 10\,000
         (blue, solid) and 50\,000 (blue, dashed) training sources.
         The legend gives the wall time summed over all jobs\NEW{, each running on a single core}: 979 \NEW{CPU-days} for \citetalias{2021A&A...650A..81L}, 15 \NEW{CPU-days} for TURBO-GP with 10\,000
         training sources and 34 \NEW{CPU-days} for TURBO-GP with 50\,000 training sources.}
@@ -739,10 +739,10 @@ it also improves how well atmospheric turbulence is described for astrometry.
 
 \begin{figure*}
         \centering
-        \includegraphics[scale=0.6]{memory}
+        \includegraphics[width=3.4in]{memory}
         \caption{\small Distribution of the maximum resident memory (max RSS) per job of the \texttt{gaussianProcessesTurbulenceFit} task on DP2, 
-        for the \citetalias{2021A&A...650A..81L} model used in the DP2 production (red) and for TURBO-GP with 10\,000 (blue, dashed) and
-        50\,000 (blue, dash-dotted) training sources. The bulk of
+        for the \citetalias{2021A&A...650A..81L} model used in the DP2 production \NEW{(orange)} and for TURBO-GP with 10\,000 \NEW{(blue, solid)} and
+        50\,000 \NEW{(blue, dashed)} training sources. The bulk of
         the \citetalias{2021A&A...650A..81L} jobs peaks at ${\sim}7$\,GB, while the TURBO-GP jobs peak at ${\sim}1$--$2$\,GB, for both
         training-sample sizes. The common tail up
         to ${\sim}28$\,GB is due to the loading of the source table of the whole HEALPix region by the task (see text).}
@@ -762,15 +762,15 @@ This is an example on a single visit, but we show in the next subsection that it
 
 \begin{figure*}
         \centering
-        \includegraphics[scale=0.38]{2026010400620}
-        \includegraphics[scale=0.38]{2026010400620_L21_predict}
-        \includegraphics[scale=0.38]{2026010400620_L21_residuals}
+        \includegraphics[width=\textwidth]{2026010400620}\\
+        \includegraphics[width=\textwidth]{2026010400620_L21_predict}\\
+        \includegraphics[width=\textwidth]{2026010400620_L21_residuals}
         \caption{\small Atmospheric turbulence modeling of visit 2026010400620 with the \citetalias{2021A&A...650A..81L} model used in the DP2 production. 
         Top row: $x$ (left) and $y$ (center) components of the astrometric residuals (in mas) as a function of position in the focal plane (in mm), and their 
-        $E$-mode (blue) and $B$-mode (red) correlation functions as a function of angular separation (right); this visit is strongly affected by turbulence, 
+        $E$-mode \NEW{(filled markers, solid line)} and $B$-mode \NEW{(open markers, dashed line)} correlation functions as a function of angular separation (right\NEW{; black circles}); this visit is strongly affected by turbulence, 
         with an $E$-mode variance of ${\sim}1050\,\mathrm{mas}^2$, about three times the DP2 average (Fig.~\ref{EBmode}). Middle row: GP prediction at the
-        positions of the sources, with the same color scale, and the correlation functions of the prediction. Bottom row: residuals after subtraction of
-        the GP prediction, with a color scale reduced by a factor of ${\sim}3$, and their correlation functions; note the change of vertical scale, the $E$-mode
+        positions of the sources, with the same color scale, and the correlation functions of the prediction\NEW{ (orange squares)}. Bottom row: residuals after subtraction of
+        the GP prediction, with \NEW{the same color scale}, and their correlation functions\NEW{ (orange squares)}; note the change of vertical scale, the $E$-mode
         variance at the smallest separations going from ${\sim}1050$ to ${\sim}225\,\mathrm{mas}^2$.}
         \label{2026010400620_L21}
 \end{figure*}
@@ -778,10 +778,10 @@ This is an example on a single visit, but we show in the next subsection that it
 
 \begin{figure*}
         \centering
-        \includegraphics[scale=0.38]{2026010400620}
-        \includegraphics[scale=0.38]{2026010400620_L26_predict}
-        \includegraphics[scale=0.38]{2026010400620_L26_residuals}
-        \caption{\small Same as Fig.~\ref{2026010400620_L21} for TURBO-GP on the same visit, with 50\,000 training sources instead of 10\,000. The prediction (middle row)
+        \includegraphics[width=\textwidth]{2026010400620}\\
+        \includegraphics[width=\textwidth]{2026010400620_L26_predict}\\
+        \includegraphics[width=\textwidth]{2026010400620_L26_residuals}
+        \caption{\small Same as Fig.~\ref{2026010400620_L21} for TURBO-GP on the same visit, with 50\,000 training sources instead of 10\,000\NEW{; its correlation functions are shown as blue diamonds}. The prediction (middle row)
         follows the small-scale features of the residual field more closely, and the $E$-mode variance of the corrected residuals at the smallest separations
         (bottom right) is ${\sim}88\,\mathrm{mas}^2$, about 60\% lower than with \citetalias{2021A&A...650A..81L}.}
         \label{2026010400620_L26}
@@ -790,9 +790,9 @@ This is an example on a single visit, but we show in the next subsection that it
 \subsection{Global results on DP2}
 \label{sec:globalResults}
 
-For the 28\,518 visits in common between the DP2 \citetalias{2021A&A...650A..81L} run and TURBO-GP (with 10\,000 and 50\,000 training sources), we compute the $E$- and $B$-mode correlation 
-functions of the astrometric residuals corrected with the respective GP model, and we average these correlation functions over the 28\,518 visits.
-The results are presented in the left panel of Figure~\ref{EBmode_residuals}.
+For the \NEW{28\,517} visits in common between the DP2 \citetalias{2021A&A...650A..81L} run and TURBO-GP (with 10\,000 and 50\,000 training sources), we compute the $E$- and $B$-mode correlation 
+functions of the astrometric residuals corrected with the respective GP model, and we average these correlation functions over the \NEW{28\,517} visits.
+The results are presented in the left \NEW{column (panels a and c)} of Figure~\ref{EBmode_residuals}.
 Both \citetalias{2021A&A...650A..81L} and TURBO-GP with 10\,000 training sources remove ${\sim}90\%$ of the variance introduced by the atmosphere (Fig.~\ref{EBmode}), but the 
 residual variance of TURBO-GP is 30\% lower in $E$-mode and 40\% lower in $B$-mode than that of \citetalias{2021A&A...650A..81L}.
 So even if \citetalias{2021A&A...650A..81L} was already doing a good job at keeping atmospheric turbulence under control, TURBO-GP improves the 
@@ -804,8 +804,8 @@ which reduces the remaining spatial correlation by a further factor of ${\sim}4$
 
 A natural question is whether this reflects overfitting, since the correlation functions above include the training sources themselves, which the GP follows closely by construction. 
 To check for overfitting, we repeat the measurement using only the validation sources, i.e., the isolated sources that were not used to train the Gaussian process, 
-for the 14\,642 visits with more than 50\,000 isolated sources available for the fit, so that a validation sample exists for the three runs. 
-This is presented in the right panel of Figure~\ref{EBmode_residuals}. 
+for the \NEW{14\,641} visits with more than 50\,000 isolated sources available for the fit, so that a validation sample exists for the three runs. 
+This is presented in the right \NEW{column (panels b and d)} of Figure~\ref{EBmode_residuals}. 
 The correlations of the residuals are higher on the validation sources than on the full sample, and the gain of TURBO-GP with 10\,000 training sources over 
 \citetalias{2021A&A...650A..81L} shrinks to ${\sim}10\%$ in $E$-mode (${\sim}34$ vs ${\sim}38\,\mathrm{mas}^2$) and becomes marginal in $B$-mode 
 (${\sim}13$ vs ${\sim}14\,\mathrm{mas}^2$), which is the overfitting of the 10\,000-source training sample seen in Sect.~\ref{sec:TrainingValidation}. 
@@ -819,17 +819,17 @@ But before that, we discuss the correlation of the astrometric residuals with im
 
 \begin{figure*}
         \centering
-        \includegraphics[scale=0.6]{EBmodeResiduals50kZoom}
-        \includegraphics[scale=0.6]{EBmodeResidualsZoom50k_Validation}
-        \caption{\small $E$-mode (blue) and $B$-mode (red) correlation functions of the astrometric residuals after correction of
+        \includegraphics[width=0.49\textwidth]{EBmodeResiduals50kZoom}\hfill
+        \includegraphics[width=0.49\textwidth]{EBmodeResidualsZoom50k_Validation}
+        \caption{\small $E$-mode \NEW{(top, panels a and b; filled markers, solid lines)} and $B$-mode \NEW{(bottom, panels c and d; open markers, dashed lines)} correlation functions of the astrometric residuals after correction of
         the atmospheric turbulence, averaged over the DP2 visits, for the \citetalias{2021A&A...650A..81L} model used in the DP2 production
-        (circles) and for TURBO-GP with 10\,000 (triangles) and 50\,000 (crosses) training sources. Left: all the sources of the 28\,518 visits,
-        training sources included. Right: validation sources only, i.e., the sources not used for training, for the 14\,642 visits with more
+        \NEW{(orange squares)} and for TURBO-GP with 10\,000 \NEW{(blue triangles)} and 50\,000 \NEW{(blue diamonds)} training sources. Left \NEW{(a, c)}: all the sources of the \NEW{28\,517} visits,
+        training sources included. Right \NEW{(b, d)}: validation sources only, i.e., the sources not used for training, for the \NEW{14\,641} visits with more
         than 50\,000 isolated sources, so that a validation sample exists for the three runs. On the validation sources, compared with the
         ${\sim}340\,\mathrm{mas}^2$ of $E$-mode variance before correction (Fig.~\ref{EBmode}), the residual $E$-mode variance at the smallest
         separations is ${\sim}38\,\mathrm{mas}^2$ for \citetalias{2021A&A...650A..81L} and ${\sim}18\,\mathrm{mas}^2$ for TURBO-GP with 50\,000
         training sources; the $B$-mode goes from ${\sim}30\,\mathrm{mas}^2$ to ${\sim}14$ and ${\sim}8\,\mathrm{mas}^2$, respectively.
-        Beyond ${\sim}0.3^\circ$, both leave a floor of ${\sim}1$--$3\,\mathrm{mas}^2$. The lower values of the left panel reflect the
+        Beyond ${\sim}0.3^\circ$, both leave a floor of ${\sim}1$--$3\,\mathrm{mas}^2$. The lower values of the left \NEW{column} reflect the
         inclusion of the training sources, which the GP follows closely by construction.}
         \label{EBmode_residuals}
 \end{figure*}
@@ -854,11 +854,11 @@ the gradient of the spatial variations of the refractive index integrated along 
 In short, they are a clean signature of what is going on in the atmosphere.
 
 As far as we know, a cross-correlation between astrometric residuals and image quality has never been observed for a ground-based optical wide-field telescope.
-To do so, we compute for every visit the standard deviation of the $E$-mode of the astrometric residuals, the median FWHM of the PSF, and the median value of 
+To do so, we compute for every visit the standard deviation \NEW{$\sigma_E$} of the $E$-mode of the astrometric residuals, the median FWHM of the PSF, and the median value of 
 $z_4$ over the four wavefront measurements of the AOS.
 In the Noll ordering of the Zernike polynomials, $z_4$ is the defocus term; we look only at this coefficient because it is the one that corresponds to the focus 
 of the telescope and is expected to correlate directly with the PSF FWHM.
-Figure~\ref{psf_vs_emode} shows the PSF FWHM as a function of the standard deviation of the $E$-mode (colored by the median $z_4$), and Figure~\ref{psf_vs_z4} 
+Figure~\ref{psf_vs_emode} shows the PSF FWHM as a function of the standard deviation of the $E$-mode (colored by \NEW{the mean $|z_4|$}), and Figure~\ref{psf_vs_z4} 
 shows the PSF FWHM as a function of $z_4$ (colored by the standard deviation of the $E$-mode).
 
 Figure~\ref{psf_vs_emode} shows a clear correlation between the PSF FWHM and the standard deviation of the $E$-mode of the astrometric residuals.
@@ -880,43 +880,44 @@ a contribution of upper-atmosphere turbulence to the image quality, and this is 
 
 \begin{figure*}
         \centering
-        \includegraphics[scale=0.6]{psf_vs_emode}
-        \caption{\small Median PSF FWHM (in arcsec) of each DP2 visit as a function of the standard deviation of the $E$-mode of its astrometric residuals (in mas), 
-        colored by the median defocus Zernike coefficient $z_4$ (in $\mu$m) measured by the AOS. The PSF FWHM correlates with the $E$-mode of the astrometric residuals, 
-        i.e., with the strength of the atmospheric turbulence, independently of the focus.}
+        \includegraphics[width=3.5in]{psf_vs_emode}
+        \caption{\small Median PSF FWHM (in arcsec) of each DP2 visit as a function of the standard deviation \NEW{$\sigma_E$} of the $E$-mode of its astrometric residuals (in mas), 
+        colored by the \NEW{mean absolute value of the} median defocus Zernike coefficient \NEW{$|z_4|$} (in $\mu$m) measured by the AOS\NEW{, averaged in hexagonal bins of at least three visits}. The PSF FWHM correlates with the $E$-mode of the astrometric residuals, 
+        i.e., with the strength of the atmospheric turbulence\NEW{; at fixed $E$-mode, the visits far from focus (large $|z_4|$) lie above the correlation}.}
         \label{psf_vs_emode}
 \end{figure*}
 
 \begin{figure*}
         \centering
-        \includegraphics[scale=0.6]{psf_vs_z4}
+        \includegraphics[width=3.5in]{psf_vs_z4}
         \caption{\small Median PSF FWHM (in arcsec) of each DP2 visit as a function of the median defocus Zernike coefficient $z_4$ (in $\mu$m) measured by the AOS, 
-        colored by the standard deviation of the $E$-mode of the astrometric residuals (in mas). The parabolic dependence of the PSF FWHM on the focus is visible, 
+        colored by the \NEW{mean} standard deviation \NEW{$\sigma_E$} of the $E$-mode of the astrometric residuals (in mas) \NEW{in hexagonal bins of at least three visits}. The parabolic dependence of the PSF FWHM on the focus is visible, 
         and the scatter above the parabola is populated by the visits with a high $E$-mode, i.e., a strong atmospheric turbulence.}
         \label{psf_vs_z4}
 \end{figure*}
 
 \begin{figure*}
         \centering
-        \includegraphics[scale=0.8]{psf_z4_Emode}
-        \caption{\small Pairwise correlations between the median PSF FWHM (in arcsec), the median defocus Zernike coefficient $z_4$ 
-        (in $\mu$m) measured by the AOS, and the standard deviation of the $E$-mode of the astrometric residuals (in mas), with one point per DP2 visit. 
-        Top left: PSF FWHM as a function of $z_4$, with the dashed line showing the parabolic dependence of the PSF FWHM on the focus. 
-        Bottom left: standard deviation of the $E$-mode as a function of $z_4$; the two are uncorrelated. 
-        Bottom right: standard deviation of the $E$-mode as a function of the PSF FWHM, the correlation of Fig.~\ref{psf_vs_emode}.}
+        \includegraphics[width=5in]{psf_z4_Emode}
+        \caption{\small \NEW{Corner plot of the median defocus Zernike coefficient $z_4$ (in $\mu$m) measured by the AOS, the median PSF FWHM (in arcsec), 
+        and the standard deviation \NEW{$\sigma_E$} of the $E$-mode of the astrometric residuals (in mas), for the 28\,292 DP2 visits with all three quantities. 
+        Diagonal: distribution of each quantity. Off-diagonal: number of visits per bin (logarithmic color scale); white contours enclose 68\% and 95\% 
+        of the visits; $\rho_{\rm s}$ is the Spearman rank correlation coefficient. The dashed line, $0.65 + 0.44\,(z_4+0.13)^2$, is a parabola placed by hand 
+        on the lower envelope of the PSF FWHM as a function of the focus. The $E$-mode correlates with the PSF FWHM ($\rho_{\rm s}=0.58$, the correlation 
+        of Fig.~\ref{psf_vs_emode}) and shows no linear correlation with $z_4$ ($\rho_{\rm s}=0.08$).}}
         \label{psf_vs_z4_vs_emode}
 \end{figure*}
 
 \begin{figure*}
         \centering
-        \includegraphics[scale=0.35]{2026010100352}
-        \caption{\small Night of 2026 January 1. Top: time series, with one point per visit, of the median defocus Zernike coefficient $z_4$ 
-        (in $\mu$m) measured by the AOS, of the median PSF FWHM (in arcsec), and of the standard deviation of the $E$-mode of the astrometric 
-        residuals (in mas), as a function of MJD; the red dashed line marks visit 2026010100352. Bottom: for that visit, $x$ (left) and $y$ (center) 
-        components of the astrometric residuals (in mas) as a function of position in the focal plane (in mm), and the PSF model fitted at the 
-        center of each raft, on its central sensor S11 (right). This figure is available as an animation covering the whole night 
-        (${\sim}500$ visits, one frame per visit, 50\,s at 10 frames per second): the red dashed line moves along the time series while the bottom row 
-        shows the residuals and the PSF of the current visit.}
+        \includegraphics[width=\textwidth]{2026010100352.pdf}
+        \caption{\small \NEW{Night of 2026 January 1 (498 visits). (a)--(c) Time series, one point per visit, of the median defocus Zernike coefficient $z_4$ 
+        measured by the AOS, of the median PSF FWHM, and of the standard deviation $\sigma_E$ of the $E$-mode of the astrometric residuals, as a function of MJD; 
+        the orange dashed line and dot mark visit 2026010100352. (d), (e) For that visit, $x$ and $y$ components of the astrometric residuals (before 
+        turbulence correction, in the pixel axes of each sensor) as a function of position in the focal plane; the color scale saturates at $\pm25$\,mas. 
+        (f) PSF model at the center of the central sensor S11 of each raft, drawn at the position of the raft. This figure is available as an animation 
+        covering the whole night (one frame per visit, 50\,s at 10 frames per second): the dashed line moves along the time series while panels (d)--(f) 
+        show the current visit.}}
         \label{2026010100352}
 \end{figure*}
 
@@ -944,20 +945,20 @@ We leave this for further analysis, but this is the clear remaining path to impr
 
 \begin{figure*}
         \centering
-        \includegraphics[scale=0.38]{dx_ccd_10_1_median_clipped_50k_pixel}
-        \includegraphics[scale=0.38]{dy_ccd_10_1_median_clipped_50k_pixel}
+        \includegraphics[width=0.49\textwidth]{dx_ccd_10_1_median_clipped_50k_pixel}\hfill
+        \includegraphics[width=0.49\textwidth]{dy_ccd_10_1_median_clipped_50k_pixel}
         \caption{\small Static astrometric residuals of detector 1 (ITL) in its pixel coordinates: clipped median, across all the DP2 visits, of the astrometric 
         residuals corrected for atmospheric turbulence with TURBO-GP, in super-pixels of $10 \times 10$ pixels, for the $x$ (left) and $y$ (right) components (in mas). 
         Concentric tree rings centered on the upper-left corner of the sensor are visible, together with oblique stripes that we associate with the mechanical support of 
         the sensor (see text) and a discontinuity at the mid-line of the sensor ($y \simeq 2000$ pixels), which separates its two rows of amplifiers. The typical amplitude 
-        of these features is 4\,mas.}
+        of these features is 4\,mas. \NEW{Bins without sources are shown in light gray; the color scale (from $-4$ to $+4$\,mas) is the same in the four panels of this figure and of Fig.~\ref{E2V_detector_97}.}}
         \label{ITL_detector_1}
 \end{figure*}
 
 \begin{figure*}
         \centering
-        \includegraphics[scale=0.38]{dx_ccd_10_97_median_clipped_50k_pixel}
-        \includegraphics[scale=0.38]{dy_ccd_10_97_median_clipped_50k_pixel}
+        \includegraphics[width=0.49\textwidth]{dx_ccd_10_97_median_clipped_50k_pixel}\hfill
+        \includegraphics[width=0.49\textwidth]{dy_ccd_10_97_median_clipped_50k_pixel}
         \caption{\small Same as Fig.~\ref{ITL_detector_1} for detector 97 (E2V). Tree rings centered on the upper-right corner of the sensor are visible, with an amplitude of 
         1--2\,mas, i.e., a factor of 2--4 smaller than on the ITL sensor, together with the discontinuity at the mid-line of the sensor.}
         \label{E2V_detector_97}
